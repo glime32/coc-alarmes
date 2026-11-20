@@ -14,11 +14,14 @@
 - **Boost-aware**: Builder potions (×10), Builder Bites (×2), research and pet potions, Clock Tower, Apprentice and Lab Assistant (+N on one upgrade for 1 h). The predicted end time accounts for every active boost.
 - **Day / night rules**: an upgrade finishing while you're awake becomes an alarm in the Samsung Clock app; one finishing at night becomes a silent calendar reminder instead (configurable).
 - **Advice**: tells you whether drinking a Builder potion now (or where to put the Apprentice) makes more upgrades finish while you're awake, and how much time it saves.
+- **Max TH**: the date your Town Hall will be fully maxed, from the export and the game's official files, with the end date of builders, laboratory and pet house, the potions you plan to drink, and every upgrade in detail (levels, duration, end date).
 - **Timeline** of the next 48 h, with night hours shaded.
 - **Automatic mode**: every N minutes (only when Clash of Clans is open on the village and you're not touching the phone), it copies the export by itself and updates the alarms.
 - Only ever taps on an expected word — never on "Delete", "Buy", "Gems"…
 
 <p align="center"><img src="docs/coc-alarmes-conseils.png" width="100%" alt="advice"><br><sub>Advice page: when to drink a Builder potion</sub></p>
+
+<p align="center"><img src="docs/coc-alarmes-max-hdv.png" width="100%" alt="max th"><br><sub>Max HDV page: when everything will be maxed</sub></p>
 
 ## Requirements
 

@@ -2,6 +2,7 @@
 """CoC Alarmes — améliorations Clash of Clans (export du jeu ou lecture d'écran) → alarmes Horloge Samsung + Google Agenda."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import time
@@ -30,6 +31,7 @@ from core import (Adb, AdbError, Amelioration, Boost, BOOST_TYPES, CATEGORIES, p
                   fmt_duree, prevoir, analyser, apprendre_icone, load_config,
                   save_json, load_json, CONFIG_FILE, STATE_FILE, Suivi, conseiller, Eveil, repartir)
 import agenda
+import estimateur
 import export
 from auto_export import ExportAuto
 from chrono import Chronologie, COULEURS
@@ -460,7 +462,7 @@ class Fenetre(QMainWindow):
         sl = QLabel("Fin des améliorations\n→ alarmes et agenda"); sl.setObjectName("sous_logo")
         nv.addWidget(logo); nv.addWidget(sl); nv.addSpacing(theme.E6)
         self.nav_btns = []
-        for i, (ic, txt) in enumerate((("accueil", "Accueil"), ("conseils", "Conseils"), ("outils", "Outils"), ("reglages", "Réglages"))):
+        for i, (ic, txt) in enumerate((("accueil", "Accueil"), ("conseils", "Conseils"), ("sablier", "Max HDV"), ("outils", "Outils"), ("reglages", "Réglages"))):
             b = QPushButton("  " + txt); b.setObjectName("navbtn"); b.setCheckable(True); b.setAutoExclusive(True)
             b.setIcon(theme.icone(ic, theme.TEXTE_2, 20)); b.setIconSize(QSize(20, 20))
             b.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -482,6 +484,7 @@ class Fenetre(QMainWindow):
         self.pages = QStackedWidget()
         self.pages.addWidget(self._page_accueil())
         self.pages.addWidget(self._page_conseils())
+        self.pages.addWidget(self._page_max())
         self.pages.addWidget(self._page_outils())
         self.reglages = FormReglages(self.cfg,
                                      [("Je me réveille à", self.c_reveil), ("Je me couche à", self.c_coucher)],
@@ -527,9 +530,11 @@ class Fenetre(QMainWindow):
         self.pages.setCurrentIndex(i)
         for j, b in enumerate(self.nav_btns):
             b.setChecked(j == i)
-            b.setIcon(theme.icone(("accueil", "conseils", "outils", "reglages")[j], theme.OR if j == i else theme.TEXTE_2, 20))
+            b.setIcon(theme.icone(("accueil", "conseils", "sablier", "outils", "reglages")[j], theme.OR if j == i else theme.TEXTE_2, 20))
         if i == 1:
             self.calculer_conseils()
+        elif i == 2:
+            self.calculer_max()
 
     def _page_accueil(self):
         page = QWidget(); page.setObjectName("page")
@@ -743,6 +748,132 @@ class Fenetre(QMainWindow):
         h.addWidget(self.b_fait)
         v.addLayout(h)
         return page
+
+    def _page_max(self):
+        page = QWidget(); page.setObjectName("page")
+        v = QVBoxLayout(page); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(theme.E3)
+        v.addWidget(titre("Max HDV"))
+        carte = QFrame(); carte.setObjectName("carte")
+        cv = QVBoxLayout(carte); cv.setContentsMargins(theme.E4, theme.E4, theme.E4, theme.E4); cv.setSpacing(theme.E3)
+        haut = QHBoxLayout()
+        self.m_titre = TexteCoC("Max HDV", 24, theme.OR, 2.6)
+        haut.addWidget(self.m_titre); haut.addStretch(1)
+        pilule = QFrame(); pilule.setObjectName("pilule")
+        pilule.setStyleSheet(f"QFrame#pilule {{ background: {theme.SURFACE_2}; border: 1px solid {theme.TEXTE_3};"
+                             f" border-radius: {theme.RAYON}px; }} QLabel {{ background: transparent; border: none;"
+                             f" color: {theme.TEXTE_2}; font-size: {theme.T_PETIT}px; }}")
+        pl = QHBoxLayout(pilule); pl.setContentsMargins(theme.E3, theme.E2, theme.E3, theme.E2); pl.setSpacing(theme.E1)
+        i = QLabel(); i.setPixmap(theme.pixmap("sablier", theme.TEXTE_2, 14)); pl.addWidget(i)
+        self.m_dans = QLabel(""); pl.addWidget(self.m_dans)
+        haut.addWidget(pilule, 0, Qt.AlignmentFlag.AlignTop)
+        cv.addLayout(haut)
+        cases = QHBoxLayout(); cases.setSpacing(theme.E3)
+        self.m_cases = {}
+        for cle, nom, ic, couleur in (("ouvriers", "Ouvriers", "marteau", theme.OR), ("labo", "Labo", "fiole", theme.BLEU),
+                                      ("animalerie", "Animalerie", "patte", theme.VERT)):
+            f = QFrame(); f.setObjectName("case")
+            f.setStyleSheet(f"QFrame#case {{ background: {theme.SURFACE}; border: 1px solid {couleur}; border-radius: {theme.RAYON}px; }}"
+                            " QLabel { background: transparent; border: none; }")
+            fl = QVBoxLayout(f); fl.setContentsMargins(theme.E3, theme.E2, theme.E3, theme.E2); fl.setSpacing(theme.E1)
+            t = QHBoxLayout(); t.setSpacing(theme.E2)
+            i = QLabel(); i.setPixmap(theme.pixmap(ic, couleur, 16)); t.addWidget(i)
+            n = QLabel(nom); n.setStyleSheet(f"color: {couleur};"); t.addWidget(n); t.addStretch(1)
+            fl.addLayout(t)
+            date = QLabel("–"); date.setStyleSheet(f"color: {theme.TEXTE}; font-size: 24px;"); fl.addWidget(date)
+            dans = QLabel(""); dans.setObjectName("petit"); fl.addWidget(dans)
+            cases.addWidget(f, 1)
+            self.m_cases[cle] = (date, dans)
+        cv.addLayout(cases)
+        v.addWidget(carte)
+        pot = QHBoxLayout(); pot.setSpacing(theme.E3)
+        self.m_potions = []
+        for txt in ("Potions d'ouvrier", "de recherche", "de familier"):
+            pot.addWidget(QLabel(txt))
+            sb = QSpinBox(); sb.setRange(0, 99); sb.valueChanged.connect(lambda _v: self.calculer_max())
+            pot.addWidget(sb); self.m_potions.append(sb)
+        pot.addStretch(1)
+        v.addLayout(pot)
+        self.m_aides = QLabel(""); self.m_aides.setObjectName("petit")
+        v.addWidget(self.m_aides)
+        self.m_onglets = QTabWidget()
+        self.m_tables = []
+        for _ in range(3):
+            t = self._table(["Amélioration", "Niveaux", "Temps", "Fini le"])
+            t.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+            t.verticalHeader().setVisible(False)
+            self.m_onglets.addTab(t, "")
+            self.m_tables.append(t)
+        v.addWidget(self.m_onglets, 1)
+        self.m_bas = QLabel(""); self.m_bas.setObjectName("petit"); self.m_bas.setWordWrap(True)
+        v.addWidget(self.m_bas)
+        self._max_jeu = None
+        self._max_vu = None
+        return page
+
+    def calculer_max(self):
+        try:
+            texte = export.DERNIER.read_text()
+            vu = export.DERNIER.stat().st_mtime
+        except OSError:
+            self.m_titre.setText("Pas encore d'export")
+            self.m_dans.setText("")
+            return
+        if self._max_jeu is None or self._max_vu != vu:
+            base = self.adb._base() if self.adb.serial else None
+            self.lancer(self._charger_max, (texte, base), lambda r: self._max_pret(r, vu), "Max HDV")
+        else:
+            self._afficher_max(json.loads(texte))
+
+    @staticmethod
+    def _charger_max(texte, base):
+        try:
+            fp = estimateur.empreinte(base)
+        except Exception:
+            fp = None
+        if fp is None:
+            dossiers = sorted(estimateur.CSV_DIR.glob("*"), key=lambda d: d.stat().st_mtime)
+            if not dossiers:
+                raise RuntimeError("fichiers du jeu introuvables (pas de réseau ?)")
+            fp = dossiers[-1].name
+        return estimateur.Jeu(estimateur.telecharger(fp)), json.loads(texte)
+
+    def _max_pret(self, r, vu):
+        self._max_jeu, self._max_vu = r[0], vu
+        self._afficher_max(r[1])
+
+    def _afficher_max(self, ex):
+        r = estimateur.estimer(ex, self._max_jeu, None, *(sb.value() for sb in self.m_potions))
+        t0, now = int(ex["timestamp"]), time.time()
+        date = lambda s: time.strftime("%d/%m/%Y", time.localtime(t0 + s))
+        jours = lambda s: f"dans {max(0, round((t0 + s - now) / 86400))} jours"
+        self.m_titre.setText(f"HDV {r.hdv} au max le {date(r.fin)}")
+        self.m_dans.setText(jours(r.fin))
+        for cle, fin in (("ouvriers", r.ouvriers), ("labo", r.labo), ("animalerie", r.animalerie)):
+            d, dans = self.m_cases[cle]
+            d.setText(date(fin))
+            dans.setText(jours(fin) + ("  ← le plus long" if fin == r.fin else ""))
+        aides = {h.get("data"): int(h.get("lvl", 0)) for h in ex.get("helpers", [])}
+        self.m_aides.setText(f"Apprenti niv. {aides.get(estimateur.APPRENTI, 0)} et assistant de labo niv. "
+                             f"{aides.get(estimateur.ASSISTANT, 0)} comptés (lus dans l'export)")
+        for k, (nom, liste) in enumerate((("Ouvriers", r.suites), ("Labo", r.recherches), ("Animalerie", r.familiers))):
+            self.m_onglets.setTabText(k, f"{nom} ({len(liste)})")
+            t = self.m_tables[k]
+            liste = sorted(liste, key=lambda s: -s.total)
+            t.setRowCount(len(liste))
+            for i, s in enumerate(liste):
+                for j, val in enumerate((s.nom, f"{s.de} → {s.a}", estimateur._jours(s.total), date(s.fin))):
+                    t.setItem(i, j, item(val))
+        bas = []
+        if r.minerai:
+            bas.append("Équipement : " + " ".join(f"{v:,} {estimateur.MINERAIS.get(m, m)}".replace(",", " ")
+                                                  for m, v in r.minerai.items()))
+        if r.murs[0]:
+            bas.append(f"Murs : {r.murs[0]} à monter")
+        pas = [n.split(" pas compté")[0] for n in r.notes if " pas compté" in n]
+        if pas:
+            bas.append("pas comptés : " + ", ".join(pas))
+        bas += [n for n in r.notes if " pas compté" not in n]
+        self.m_bas.setText(" · ".join(bas))
 
     def _table(self, cols):
         t = QTableWidget(0, len(cols))
@@ -1155,7 +1286,7 @@ class Fenetre(QMainWindow):
         self.aller(0)
 
     def parametres(self):
-        self.aller(3)
+        self.aller(4)
 
     def _maj_accueil(self, prevs, now):
         """Cartes « Prochaines fins », groupées par jour. Refaites seulement si quelque chose change."""
@@ -1820,6 +1951,10 @@ class Fenetre(QMainWindow):
         st = load_json(STATE_FILE, {})
         st["dernier_export_ts"] = self.dernier_export_ts
         save_json(STATE_FILE, st)
+        try:
+            export.DERNIER.write_text(txt.strip())
+        except OSError:
+            pass
         if ex.inconnus:
             self.journal(f"Objets inconnus {ex.inconnus} : mise à jour des noms depuis le jeu…")
             base = self.adb._base() if self.adb.serial else None

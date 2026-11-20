@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from core import Amelioration, fmt_duree
+from core import Amelioration, DATA_DIR, fmt_duree
 from noms import Noms
 
 # section de l'export -> catégorie du programme
@@ -23,6 +23,7 @@ SECTIONS = {
     "heroes2": "Base ouvriers",
     "units2": "Base ouvriers",
 }
+DERNIER = DATA_DIR / "dernier_export.json"   # le texte brut, pour l'estimateur
 CLES_CONNUES = {"data", "lvl", "timer", "cnt", "gear_up", "weapon", "supercharge", "extra"}
 
 APPRENTI, ASSISTANT = 93000000, 93000001

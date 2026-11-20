@@ -14,11 +14,14 @@
 - **Boosts pris en compte** : potion d'ouvrier (×10), snack (×2), potions de recherche et d'animaux, tour de l'horloge, apprenti et assistant (+N sur une amélioration pendant 1 h).
 - **Jour / nuit** : ce qui finit quand tu es réveillé devient une alarme dans l'Horloge Samsung, ce qui finit la nuit devient un rappel silencieux dans l'agenda (réglable).
 - **Conseils** : te dit s'il vaut mieux boire une potion d'ouvrier maintenant (ou où mettre l'apprenti) pour que plus d'améliorations finissent pendant la journée, et combien de temps tu gagnes.
+- **Max HDV** : la date où ton HDV sera au maximum, d'après l'export et les fichiers officiels du jeu, avec la date de fin des ouvriers, du labo et de l'animalerie, les potions que tu comptes boire, et le détail de chaque amélioration (niveaux, durée, date de fin).
 - **Frise** des prochaines 48 h, nuits en orange.
 - **Mode automatique** : toutes les N minutes (seulement si Clash of Clans est ouvert sur le village et que tu ne touches pas au téléphone), il copie l'export tout seul et met les alarmes à jour.
 - Il ne tape jamais que sur un mot attendu, jamais sur « Supprimer », « Acheter », « Gemmes »…
 
 <p align="center"><img src="docs/coc-alarmes-conseils.png" width="100%" alt="conseils"><br><sub>Page Conseils : quand boire une potion d'ouvrier</sub></p>
+
+<p align="center"><img src="docs/coc-alarmes-max-hdv.png" width="100%" alt="max hdv"><br><sub>Page Max HDV : quand tout sera au maximum</sub></p>
 
 ## Il faut
 
