@@ -792,6 +792,9 @@ class Fenetre(QMainWindow):
             sb = QSpinBox(); sb.setRange(0, 99); sb.valueChanged.connect(lambda _v: self.calculer_max())
             pot.addWidget(sb); self.m_potions.append(sb)
         pot.addStretch(1)
+        self.m_ordre = QCheckBox("Ordre des ouvriers"); self.m_ordre.setChecked(bool(self.cfg["ordre_ouvriers"]))
+        self.m_ordre.toggled.connect(self._ordre_change)
+        pot.addWidget(self.m_ordre)
         v.addLayout(pot)
         self.m_aides = QLabel(""); self.m_aides.setObjectName("petit")
         v.addWidget(self.m_aides)
@@ -803,12 +806,39 @@ class Fenetre(QMainWindow):
             t.verticalHeader().setVisible(False)
             self.m_onglets.addTab(t, "")
             self.m_tables.append(t)
+        self.m_liste = self._liste_ordre()
+        if self.m_ordre.isChecked():
+            self._montrer_ordre(True)
         v.addWidget(self.m_onglets, 1)
         self.m_bas = QLabel(""); self.m_bas.setObjectName("petit"); self.m_bas.setWordWrap(True)
         v.addWidget(self.m_bas)
         self._max_jeu = None
         self._max_vu = None
         return page
+
+    def _liste_ordre(self):
+        t = self._table(["", "", "", ""])
+        t.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        t.verticalHeader().setVisible(False)
+        t.verticalHeader().setDefaultSectionSize(38)
+        t.horizontalHeader().setVisible(False)
+        t.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        t.horizontalHeader().setStretchLastSection(False)
+        t.setShowGrid(False)
+        t.setStyleSheet(f"QTableWidget::item {{ border-bottom: 1px solid {theme.BORD}; padding: 0 {theme.E3}px; }}")
+        return t
+
+    def _montrer_ordre(self, oui):
+        if oui:
+            self.m_onglets.insertTab(0, self.m_liste, "Ordre des ouvriers")
+            self.m_onglets.setCurrentIndex(0)
+        else:
+            self.m_onglets.removeTab(self.m_onglets.indexOf(self.m_liste))
+
+    def _ordre_change(self, oui):
+        self.cfg["ordre_ouvriers"] = oui
+        save_json(CONFIG_FILE, self.cfg)
+        self._montrer_ordre(oui)
 
     def calculer_max(self):
         try:
@@ -856,13 +886,24 @@ class Fenetre(QMainWindow):
         self.m_aides.setText(f"Apprenti niv. {aides.get(estimateur.APPRENTI, 0)} et assistant de labo niv. "
                              f"{aides.get(estimateur.ASSISTANT, 0)} comptés (lus dans l'export)")
         for k, (nom, liste) in enumerate((("Ouvriers", r.suites), ("Labo", r.recherches), ("Animalerie", r.familiers))):
-            self.m_onglets.setTabText(k, f"{nom} ({len(liste)})")
             t = self.m_tables[k]
+            self.m_onglets.setTabText(self.m_onglets.indexOf(t), f"{nom} ({len(liste)})")
             liste = sorted(liste, key=lambda s: -s.total)
             t.setRowCount(len(liste))
             for i, s in enumerate(liste):
                 for j, val in enumerate((s.nom, f"{s.de} → {s.a}", estimateur._jours(s.total), date(s.fin))):
                     t.setItem(i, j, item(val))
+        self.m_liste.setRowCount(min(12, len(r.ordre)))
+        for i, (debut, fin, ouvrier, nom, niveau) in enumerate(r.ordre[:12]):
+            attente = t0 + debut - now
+            quand = item("maintenant" if attente <= 0 else f"dans {estimateur._attente(attente)}",
+                         couleur=QColor(theme.VERT if attente <= 0 else theme.TEXTE_2))
+            quoi = item(f"{nom}  niv. {niveau}")
+            police = quoi.font(); police.setBold(True); quoi.setFont(police)
+            duree = item(estimateur._attente(fin - debut), couleur=QColor(theme.TEXTE_2))
+            duree.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            for j, it in enumerate((quand, quoi, item(f"ouvrier {ouvrier}", couleur=QColor(theme.TEXTE_3)), duree)):
+                self.m_liste.setItem(i, j, it)
         bas = []
         if r.minerai:
             bas.append("Équipement : " + " ".join(f"{v:,} {estimateur.MINERAIS.get(m, m)}".replace(",", " ")

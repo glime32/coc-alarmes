@@ -80,6 +80,7 @@ DEFAULT_CONFIG = {
     "categories_actives": ["Ouvriers", "Labo", "Animalerie", "Forge", "Assistants", "Base ouvriers"],
     "auto_export_min": 120,
     "lire_potions": True,
+    "ordre_ouvriers": False,
 }
 
 

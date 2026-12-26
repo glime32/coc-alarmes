@@ -182,6 +182,7 @@ class Resultat:
     murs: tuple[int, int]
     notes: list[str]
     nb_ouvriers: int
+    ordre: list = field(default_factory=list)   # (début, fin, ouvrier, nom, niveau atteint)
 
     @property
     def fin(self) -> float:
@@ -235,9 +236,10 @@ class Calendrier:
         return t
 
 
-def _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse, cal: Calendrier):
+def _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse, cal: Calendrier, ordre: list):
     reste = {id(s): list(s.etapes) for s in suites}
     pret = {id(s): 0.0 for s in suites}
+    niveau = {id(s): s.de + bool(s.en_cours) for s in suites}
     libres = []
     for s in suites:
         if s.en_cours:
@@ -247,6 +249,7 @@ def _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse, cal: Calendrier):
             if not s.gobelin:
                 libres.append(s.fin)
     libres = sorted(libres)[:nb] + [0.0] * max(0, nb - len(libres))
+    libres = [(t, i) for i, t in enumerate(sorted(libres), 1)]
     heapq.heapify(libres)
     hdv_cible = max((s.a for s in suites if s.batiment == "Town Hall"), default=hdv_actuel)
 
@@ -258,25 +261,28 @@ def _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse, cal: Calendrier):
             t = max(t, q if q is not None else float("inf"))
         return max(t, cal.tous(e.attend))
 
-    fin_tout = max(libres, default=0.0)
+    fin_tout = max((t for t, _ in libres), default=0.0)
     while any(reste.values()):
-        t = heapq.heappop(libres)
+        t, ouvrier = heapq.heappop(libres)
         ouvertes = [s for s in suites if reste[id(s)]]
         candidats = [s for s in ouvertes if debut(s) <= t + 1e-6]
         if not candidats:
             t2 = min(debut(s) for s in ouvertes)
             if t2 == float("inf"):
                 break
-            heapq.heappush(libres, t2)
+            heapq.heappush(libres, (t2, ouvrier))
             continue
         s = min(candidats, key=lambda s: (s.batiment not in D_ABORD, -sum(e.duree for e in reste[id(s)])))
         e = reste[id(s)].pop(0)
         fin = t + e.duree / vitesse
         if e.niveau:
             cal.quand[e.niveau] = fin
+        niveau[id(s)] = e.niveau[1] if e.niveau else niveau[id(s)] + 1
+        morceau = e.niveau and s.batiment and e.niveau[0] != s.batiment
+        ordre.append((t, fin, ouvrier, s.nom + (" (morceau)" if morceau else ""), niveau[id(s)]))
         pret[id(s)] = s.fin = fin
         fin_tout = max(fin_tout, fin)
-        heapq.heappush(libres, fin)
+        heapq.heappush(libres, (fin, ouvrier))
     return fin_tout
 
 
@@ -404,7 +410,8 @@ def estimer(export: dict, jeu: Jeu, hdv_cible: int | None = None,
     helpers = {h.get("data"): int(h.get("lvl", 0)) for h in export.get("helpers", [])}
     nb = len(exemplaires.get("Builders Hut", [])) + len(exemplaires.get("BOBs Hut", []))
     vitesse_o = 1 + helpers.get(APPRENTI, 0) / (24 * max(nb, 1))
-    fin_o = _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse_o, cal)
+    ordre = []
+    fin_o = _ordonnancer_ouvriers(suites, nb, hdv_actuel, vitesse_o, cal, ordre)
     fin_o = max(0.0, fin_o - potions_ouvrier * POTION_OUVRIER)
 
     labo_max = jeu.niveau_batiment(LABO, hdv_cible)
@@ -475,11 +482,18 @@ def estimer(export: dict, jeu: Jeu, hdv_cible: int | None = None,
         notes.append("défenses de l'atelier pas comptées : elles repartent à zéro chaque saison")
     notes.append("supercharges pas comptées")
     return Resultat(hdv_cible, fin_o, fin_l, fin_a, suites, recherches, familiers, minerai,
-                    (murs[0], murs[1]), notes, nb)
+                    (murs[0], murs[1]), notes, nb, ordre)
 
 
 def _jours(s: float) -> str:
     return fmt_duree(s) if s < 86400 else f"{s / 86400:.0f} j"
+
+
+def _attente(s: float) -> str:
+    """39 h, puis 6 j : au-delà de deux jours, l'heure ne sert plus."""
+    if s < 3600:
+        return f"{max(1, round(s / 60))} min"
+    return f"{s / 3600:.0f} h" if s < 48 * 3600 else f"{s / 86400:.0f} j"
 
 
 def main():
@@ -490,6 +504,8 @@ def main():
     p.add_argument("--hdv", type=int, help="HDV visé (défaut : le prochain si l'HDV monte, sinon l'actuel)")
     p.add_argument("--empreinte", help="version des fichiers du jeu (défaut : celle de GitHub)")
     p.add_argument("--potions", type=int, nargs=3, default=(0, 0, 0), metavar=("OUVRIER", "RECHERCHE", "FAMILIER"))
+    p.add_argument("--ordre", type=int, nargs="?", const=12, default=0, metavar="N",
+                   help="les N prochaines améliorations à lancer, ouvrier par ouvrier")
     a = p.parse_args()
     export = json.loads(Path(a.export).read_text())
     jeu = Jeu(telecharger(a.empreinte or empreinte()))
@@ -498,6 +514,11 @@ def main():
     date = lambda s: time.strftime("%d/%m/%Y", time.localtime(t0 + s))
     print(f"HDV {r.hdv} au max le {date(r.fin)} (dans {_jours(r.fin)}), {r.nb_ouvriers} ouvriers")
     print(f"  ouvriers : {date(r.ouvriers)}   labo : {date(r.labo)}   animalerie : {date(r.animalerie)}")
+    if a.ordre:
+        print("\nÀ lancer, dans l'ordre :")
+        for debut, fin, ouvrier, nom, niveau in r.ordre[:a.ordre]:
+            print(f"  {date(debut)}  ouvrier {ouvrier}  {nom} → {niveau}  ({_jours(fin - debut)})")
+        return
     for titre, liste in (("Ouvriers", r.suites), ("Labo", r.recherches), ("Animalerie", r.familiers)):
         print(f"\n{titre} ({len(liste)}) :")
         for s in sorted(liste, key=lambda s: -s.total):
