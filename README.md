@@ -31,6 +31,8 @@
 
 ## Install
 
+**Download:** [latest release](https://github.com/glime32/coc-alarmes/releases/latest), ready to use.
+
 ```bash
 git clone https://github.com/glime32/coc-alarmes
 cd coc-alarmes
