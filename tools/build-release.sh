@@ -47,6 +47,12 @@ common() {  # app folder
     cp LICENSE "$1/"
 }
 
+# only Calendar is used; the other Google API descriptions, QML and Qt translations are dead weight
+trim() {  # site-packages
+    find "$1/googleapiclient/discovery_cache/documents" -type f ! -name calendar.v3.json -delete
+    rm -rf "${1:?}/PyQt6/Qt6/qml" "${1:?}/PyQt6/Qt6/qsci" "${1:?}/PyQt6/Qt6/translations" "${1:?}/bin"
+}
+
 licences() {  # site-packages, destination
     "$host/python/bin/python3" -I - "$1" > "$2" <<'EOF'
 import sys
@@ -70,6 +76,7 @@ pip install -q --only-binary=:all: --target "$site" "${deps[@]}"
 pip install -q --no-deps --target "$site" rapidocr
 mkdir -p "$app/usr/scrcpy"
 tar xzf "$dl/scrcpy-linux.tar.gz" -C "$app/usr/scrcpy" --strip-components=1
+trim "$site"
 licences "$site" "$app/THIRD-PARTY.txt"
 cp packaging/common/coc-alarmes.desktop ui/icone.png "$app/"
 mv "$app/icone.png" "$app/coc-alarmes.png"
@@ -91,9 +98,9 @@ winpip=(install -q --platform win_amd64 --python-version 3.13 --only-binary=:all
 # markers are read on Linux, so the Windows-only requirement is named here
 pip "${winpip[@]}" "${deps[@]}" colorama
 pip "${winpip[@]}" --no-deps rapidocr
-rm -rf "${site:?}/bin"
 unzip -q "$dl/scrcpy-win.zip" -d "$win"
 mv "$win"/scrcpy-win64-* "$win/scrcpy"
+trim "$site"
 licences "$site" "$win/THIRD-PARTY.txt"
 
 zig=$HOME/.cache/releases/chaine/zig/zig
