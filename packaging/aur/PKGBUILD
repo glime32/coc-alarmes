@@ -1,0 +1,21 @@
+# Maintainer: glime32 <205535516+glime32@users.noreply.github.com>
+pkgname=coc-alarmes
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Unofficial Clash of Clans fan tool: upgrade end times to Android phone alarms"
+arch=('any')
+url="https://github.com/glime32/coc-alarmes"
+license=('MIT')
+depends=('python' 'python-pyqt6' 'python-pillow' 'python-numpy' 'python-zstandard' 'qt6-svg' 'android-tools' 'scrcpy')
+optdepends=('python-rapidocr: screen reading and automatic export'
+            'python-onnxruntime: engine for python-rapidocr'
+            'python-av: faster screen capture'
+            'python-google-api-python-client: Google Calendar reminders'
+            'python-google-auth-oauthlib: Google Calendar sign-in')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver-src.tar.gz")
+sha256sums=('SHA256')
+
+package() {
+  cd "$pkgname-$pkgver"
+  DESTDIR="$pkgdir" sh packaging/common/install.sh
+}

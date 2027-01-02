@@ -1,0 +1,12 @@
+PackageIdentifier: glime32.CoCAlarmes
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: glime32
+PackageName: CoC Alarmes
+PackageUrl: https://github.com/glime32/coc-alarmes
+License: MIT
+LicenseUrl: https://github.com/glime32/coc-alarmes/blob/main/LICENSE
+ShortDescription: Unofficial Clash of Clans fan tool that turns upgrade end times into Android phone alarms.
+Description: Not affiliated with or endorsed by Supercell. The interface is in French.
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

@@ -1,0 +1,43 @@
+name: coc-alarmes
+version: "1.1.0"
+summary: Upgrade end times to phone alarms (unofficial fan tool)
+description: |
+  Reads the running upgrades of a Clash of Clans village from the game's data export on an Android phone and
+  turns each one into a phone alarm or a calendar reminder. The interface is in French.
+  Unofficial fan tool, not affiliated with or endorsed by Supercell.
+
+  The phone is reached over USB: run "sudo snap connect coc-alarmes:adb-support" and
+  "sudo snap connect coc-alarmes:raw-usb" once.
+license: MIT
+website: https://github.com/glime32/coc-alarmes
+icon: ui/icone.png
+base: core24
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  coc-alarmes:
+    command: usr/bin/python3 $SNAP/usr/share/coc-alarmes/app.py
+    extensions: [gnome]
+    desktop: usr/share/applications/coc-alarmes.desktop
+    environment:
+      PYTHONPATH: $SNAP/lib/python3.12/site-packages
+      SCRCPY_SERVER_PATH: $SNAP/usr/share/scrcpy/scrcpy-server
+    plugs: [network, network-bind, adb-support, raw-usb]
+
+parts:
+  coc-alarmes:
+    plugin: nil
+    source: https://github.com/glime32/coc-alarmes/releases/download/v1.1.0/coc-alarmes-1.1.0-src.tar.gz
+    source-checksum: sha256/SHA256
+    build-packages: [python3-pip]
+    stage-packages: [python3, adb, scrcpy]
+    override-build: |
+      DESTDIR=$CRAFT_PART_INSTALL sh packaging/common/install.sh
+      pip install --break-system-packages --target $CRAFT_PART_INSTALL/lib/python3.12/site-packages \
+        PyQt6 pillow numpy zstandard av onnxruntime opencv-python-headless pyclipper shapely PyYAML six \
+        tqdm omegaconf requests colorlog google-auth-oauthlib google-api-python-client
+      pip install --break-system-packages --no-deps --target $CRAFT_PART_INSTALL/lib/python3.12/site-packages rapidocr

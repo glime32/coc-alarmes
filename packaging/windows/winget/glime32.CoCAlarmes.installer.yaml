@@ -1,0 +1,13 @@
+PackageIdentifier: glime32.CoCAlarmes
+PackageVersion: 1.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: coc-alarmes\coc-alarmes.exe
+    PortableCommandAlias: coc-alarmes
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/glime32/coc-alarmes/releases/download/v1.1.0/coc-alarmes-1.1.0-windows-x64.zip
+    InstallerSha256: WINSHA256
+ManifestType: installer
+ManifestVersion: 1.9.0

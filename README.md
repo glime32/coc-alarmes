@@ -25,13 +25,18 @@
 
 ## Requirements
 
-- Linux PC with Python 3, `adb` (`android-tools`) and `scrcpy`: its server reads the phone's clipboard and streams the screen as video, much faster than `adb screencap` (~1.2 s per capture), which is still used as a fallback.
+- a Linux or Windows PC. The AppImage and the Windows zip include everything; from source you need Python 3, `adb` (`android-tools`) and `scrcpy`: its server reads the phone's clipboard and streams the screen as video, much faster than `adb screencap` (~1.2 s per capture), which is still used as a fallback.
 - Android phone plugged in over USB with **USB debugging** on. Alarms use the standard `SET_ALARM` intent; removing old alarms is tuned for Samsung's Clock app.
 - Optional: Google Calendar (OAuth client created once in Google Cloud Console — the app walks you through it), or the phone's own calendar.
 
 ## Install
 
-**Download:** [latest release](https://github.com/glime32/coc-alarmes/releases/latest), ready to use.
+**Download** from the [latest release](https://github.com/glime32/coc-alarmes/releases/latest):
+
+- **Linux:** the `.AppImage`. Make it executable and run it.
+- **Windows:** the `windows-x64.zip`. Unzip it and run `coc-alarmes.exe`. Your phone may need its maker's USB driver.
+
+The interface is in French. From source (Linux):
 
 ```bash
 git clone https://github.com/glime32/coc-alarmes
@@ -42,4 +47,4 @@ cd coc-alarmes
 
 <p align="center"><img src="docs/coc-alarmes-reglages.png" width="100%" alt="settings"><br><sub>Settings: wake-up / bed time, what to do by day and by night, calendar, automatic mode</sub></p>
 
-Fan-made tool, not affiliated with Supercell. It only reads the official data export and your screen; it never plays for you. Fonts: Lilita One and Nunito (SIL Open Font License, see `polices/`).
+Unofficial fan-made tool, not affiliated with or endorsed by Supercell. It only reads the official data export and your screen; it never plays for you. Fonts: Lilita One and Nunito (SIL Open Font License, see `polices/`).

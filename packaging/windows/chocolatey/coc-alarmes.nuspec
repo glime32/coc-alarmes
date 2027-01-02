@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>coc-alarmes</id>
+    <version>1.1.0</version>
+    <title>CoC Alarmes</title>
+    <authors>glime32</authors>
+    <owners>glime32</owners>
+    <projectUrl>https://github.com/glime32/coc-alarmes</projectUrl>
+    <projectSourceUrl>https://github.com/glime32/coc-alarmes</projectSourceUrl>
+    <licenseUrl>https://github.com/glime32/coc-alarmes/blob/main/LICENSE</licenseUrl>
+    <iconUrl>https://raw.githubusercontent.com/glime32/coc-alarmes/v1.1.0/ui/icone.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <summary>Upgrade end times to phone alarms (unofficial fan tool)</summary>
+    <description>Reads the running upgrades of a Clash of Clans village from the game's data export on an Android phone and turns each one into a phone alarm or a calendar reminder. The interface is in French. Unofficial fan tool, not affiliated with or endorsed by Supercell.</description>
+    <tags>android adb alarm fan-tool</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

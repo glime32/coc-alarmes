@@ -25,13 +25,18 @@
 
 ## Il faut
 
-- un PC Linux avec Python 3, `adb` (`android-tools`) et `scrcpy` : son serveur lit le presse-papier du téléphone et envoie l'écran en vidéo, bien plus vite qu'`adb screencap` (~1,2 s par capture), qui reste utilisé en secours ;
+- un PC Linux ou Windows. L'AppImage et le zip Windows contiennent tout ; depuis les sources il faut Python 3, `adb` (`android-tools`) et `scrcpy` : son serveur lit le presse-papier du téléphone et envoie l'écran en vidéo, bien plus vite qu'`adb screencap` (~1,2 s par capture), qui reste utilisé en secours ;
 - un téléphone Android branché en USB, **débogage USB** activé. Les alarmes passent par l'intent standard `SET_ALARM` ; la suppression des anciennes est faite pour l'Horloge Samsung ;
 - en option, Google Agenda (un client OAuth à créer une fois dans Google Cloud Console, l'appli explique comment) ou l'agenda du téléphone.
 
 ## Installation
 
-**Télécharger :** [dernière version](https://github.com/glime32/coc-alarmes/releases/latest), prêt à servir.
+**Télécharger** sur la [dernière version](https://github.com/glime32/coc-alarmes/releases/latest) :
+
+- **Linux :** le fichier `.AppImage`. Rends-le exécutable et lance-le.
+- **Windows :** le `windows-x64.zip`. Décompresse-le et lance `coc-alarmes.exe`. Ton téléphone peut demander le pilote USB de son fabricant.
+
+Depuis les sources (Linux) :
 
 ```bash
 git clone https://github.com/glime32/coc-alarmes
@@ -42,4 +47,4 @@ cd coc-alarmes
 
 <p align="center"><img src="docs/coc-alarmes-reglages.png" width="100%" alt="réglages"></p>
 
-Outil de fan, pas affilié à Supercell. Il lit seulement l'export officiel et l'écran, il ne joue jamais à ta place. Polices : Lilita One et Nunito (SIL Open Font License, voir `polices/`).
+Outil de fan non officiel, ni affilié à Supercell ni approuvé par Supercell. Il lit seulement l'export officiel et l'écran, il ne joue jamais à ta place. Polices : Lilita One et Nunito (SIL Open Font License, voir `polices/`).

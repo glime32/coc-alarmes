@@ -1,0 +1,17 @@
+Source: coc-alarmes
+Section: utils
+Priority: optional
+Maintainer: glime32 <205535516+glime32@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/glime32/coc-alarmes
+Rules-Requires-Root: no
+
+Package: coc-alarmes
+Architecture: all
+Depends: ${misc:Depends}, python3, python3-pyqt6, python3-pyqt6.qtsvg, python3-pil, python3-numpy, python3-zstandard, adb
+Recommends: scrcpy
+Description: unofficial Clash of Clans fan tool turning upgrade end times into phone alarms
+ Reads the running upgrades of a village from the game's data export on an Android phone and turns each one
+ into a phone alarm or a calendar reminder. The interface is in French.
+ Not affiliated with or endorsed by Supercell.
