@@ -2,7 +2,9 @@
 """CoC Alarmes — améliorations Clash of Clans (export du jeu ou lecture d'écran) → alarmes Horloge Samsung + Google Agenda."""
 from __future__ import annotations
 
+import functools
 import json
+import os
 import subprocess
 import sys
 import time
@@ -2191,7 +2193,19 @@ class Fenetre(QMainWindow):
         self._nettoyer_et_quitter()
 
 
+def preparer_systeme():
+    # adb et scrcpy livrés avec l'appli (Windows, AppImage)
+    outils = Path(__file__).resolve().parent.parent / "scrcpy"
+    if outils.is_dir():
+        os.environ["PATH"] = str(outils) + os.pathsep + os.environ.get("PATH", "")
+    if sys.platform == "win32":
+        # sinon chaque appel d'adb fait clignoter une console
+        subprocess.Popen.__init__ = functools.partialmethod(subprocess.Popen.__init__,
+                                                            creationflags=subprocess.CREATE_NO_WINDOW)
+
+
 def main():
+    preparer_systeme()
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     theme.charger_polices()

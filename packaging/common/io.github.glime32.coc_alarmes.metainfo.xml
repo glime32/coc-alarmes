@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.glime32.coc_alarmes</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>CoC Alarmes</name>
+  <summary>Turn upgrade end times into phone alarms (unofficial fan tool)</summary>
+  <developer id="io.github.glime32"><name>glime32</name></developer>
+  <description>
+    <p>Reads the running upgrades of your Clash of Clans village from the game's data export on your Android phone, over USB, and turns each one into a phone alarm by day or a silent calendar reminder at night. The interface is in French.</p>
+    <p>This is an unofficial fan tool. It is not affiliated with or endorsed by Supercell. It never plays the game for you.</p>
+  </description>
+  <launchable type="desktop-id">coc-alarmes.desktop</launchable>
+  <url type="homepage">https://github.com/glime32/coc-alarmes</url>
+  <url type="bugtracker">https://github.com/glime32/coc-alarmes/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/glime32/coc-alarmes/v1.1.0/docs/coc-alarmes-accueil.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.1.0" date="2027-01-02"/>
+  </releases>
+</component>

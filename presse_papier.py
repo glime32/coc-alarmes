@@ -6,16 +6,30 @@ from __future__ import annotations
 import os
 import random
 import re
+import shutil
 import socket
 import struct
 import subprocess
 import threading
 import time
+from pathlib import Path
 
-SERVEUR_PC = "/usr/share/scrcpy/scrcpy-server"
 SERVEUR_TEL = "/data/local/tmp/coc-alarmes-scrcpy-server.jar"
 GET_CLIPBOARD = 8
 DEV_CLIPBOARD, DEV_ACK, DEV_UHID = 0, 1, 2
+
+
+def serveur_pc() -> str:
+    if os.environ.get("SCRCPY_SERVER_PATH"):
+        return os.environ["SCRCPY_SERVER_PATH"]
+    exe = shutil.which("scrcpy")
+    if exe:
+        # Windows et versions autonomes : à côté du programme ; Nix, Homebrew, Snap : dans share/
+        dossier = Path(exe).resolve().parent
+        for f in (dossier / "scrcpy-server", dossier.parent / "share/scrcpy/scrcpy-server"):
+            if f.is_file():
+                return str(f)
+    return "/usr/share/scrcpy/scrcpy-server"
 
 
 def version_scrcpy() -> str:
@@ -29,11 +43,12 @@ def version_scrcpy() -> str:
 def envoyer_serveur(adb: list[str]) -> str:
     """Copie le serveur de scrcpy sur le téléphone s'il n'y est pas déjà, et renvoie sa version."""
     ver = version_scrcpy()
-    taille = os.path.getsize(SERVEUR_PC)
+    serveur = serveur_pc()
+    taille = os.path.getsize(serveur)
     st = subprocess.run([*adb, "shell", f"stat -c %s {SERVEUR_TEL} 2>/dev/null"],
                         capture_output=True, text=True, timeout=30).stdout.strip()
     if st != str(taille):
-        r = subprocess.run([*adb, "push", SERVEUR_PC, SERVEUR_TEL], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([*adb, "push", serveur, SERVEUR_TEL], capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
             raise RuntimeError("envoi du serveur scrcpy raté : " + r.stderr.strip())
     return ver

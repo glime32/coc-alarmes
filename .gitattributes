@@ -1,0 +1,14 @@
+docs export-ignore
+icones_base export-ignore
+tools export-ignore
+.gitattributes export-ignore
+packaging/aur export-ignore
+packaging/rpm export-ignore
+packaging/debian export-ignore
+packaging/gentoo export-ignore
+packaging/alpine export-ignore
+packaging/void export-ignore
+packaging/nix export-ignore
+packaging/homebrew export-ignore
+packaging/snap export-ignore
+packaging/windows export-ignore

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CoC Alarmes
+Comment=Unofficial fan tool: upgrade end times to phone alarms
+Comment[fr]=Outil de fan non officiel : fins d'améliorations en alarmes du téléphone
+Exec=coc-alarmes
+Icon=coc-alarmes
+Categories=Utility;
+Terminal=false
