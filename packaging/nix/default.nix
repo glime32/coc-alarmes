@@ -12,7 +12,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/glime32/coc-alarmes/releases/download/v${finalAttrs.version}/coc-alarmes-${finalAttrs.version}-src.tar.gz";
-    sha256 = "SHA256";
+    sha256 = "84be68d0ebcfc6424c1c74469db8d41e82eeaf52b6bc203a4f4d397b5741724d";
   };
 
   nativeBuildInputs = [ makeWrapper qt6.wrapQtAppsHook ];

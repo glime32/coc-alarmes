@@ -32,7 +32,7 @@ parts:
   coc-alarmes:
     plugin: nil
     source: https://github.com/glime32/coc-alarmes/releases/download/v1.1.0/coc-alarmes-1.1.0-src.tar.gz
-    source-checksum: sha256/SHA256
+    source-checksum: sha256/84be68d0ebcfc6424c1c74469db8d41e82eeaf52b6bc203a4f4d397b5741724d
     build-packages: [python3-pip]
     stage-packages: [python3, adb, scrcpy]
     override-build: |

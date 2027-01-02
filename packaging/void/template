@@ -8,7 +8,7 @@ maintainer="glime32 <205535516+glime32@users.noreply.github.com>"
 license="MIT"
 homepage="https://github.com/glime32/coc-alarmes"
 distfiles="${homepage}/releases/download/v${version}/coc-alarmes-${version}-src.tar.gz"
-checksum=SHA256
+checksum=84be68d0ebcfc6424c1c74469db8d41e82eeaf52b6bc203a4f4d397b5741724d
 
 do_install() {
 	DESTDIR=${DESTDIR} sh packaging/common/install.sh

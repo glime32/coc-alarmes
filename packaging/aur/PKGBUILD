@@ -13,7 +13,7 @@ optdepends=('python-rapidocr: screen reading and automatic export'
             'python-google-api-python-client: Google Calendar reminders'
             'python-google-auth-oauthlib: Google Calendar sign-in')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver-src.tar.gz")
-sha256sums=('SHA256')
+sha256sums=('84be68d0ebcfc6424c1c74469db8d41e82eeaf52b6bc203a4f4d397b5741724d')
 
 package() {
   cd "$pkgname-$pkgver"

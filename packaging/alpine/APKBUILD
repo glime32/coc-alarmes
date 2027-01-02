@@ -16,5 +16,5 @@ package() {
 }
 
 sha512sums="
-SHA512  coc-alarmes-1.1.0-src.tar.gz
+78a6f6f08739ad20967c1973ddb65a7e3c3bfae8ec516a40c5783879228196474476dd30da44665c1b4c1aef10552b41a556b3910ba720106d3980e7eee76f8a  coc-alarmes-1.1.0-src.tar.gz
 "

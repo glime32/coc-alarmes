@@ -4,7 +4,7 @@
     "homepage": "https://github.com/glime32/coc-alarmes",
     "license": "MIT",
     "url": "https://github.com/glime32/coc-alarmes/releases/download/v1.1.0/coc-alarmes-1.1.0-windows-x64.zip",
-    "hash": "WINSHA256",
+    "hash": "3d59208e0894e7c4128b25dbd50a13a29d94d63a75f7c033fd078609d1261c6c",
     "extract_dir": "coc-alarmes",
     "shortcuts": [["coc-alarmes.exe", "CoC Alarmes"]],
     "checkver": "github",

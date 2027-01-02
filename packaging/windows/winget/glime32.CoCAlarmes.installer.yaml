@@ -8,6 +8,6 @@ NestedInstallerFiles:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/glime32/coc-alarmes/releases/download/v1.1.0/coc-alarmes-1.1.0-windows-x64.zip
-    InstallerSha256: WINSHA256
+    InstallerSha256: 3d59208e0894e7c4128b25dbd50a13a29d94d63a75f7c033fd078609d1261c6c
 ManifestType: installer
 ManifestVersion: 1.9.0
